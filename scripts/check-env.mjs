@@ -142,6 +142,11 @@ if (values.get("NEXT_PUBLIC_SITE_URL") || values.get("SITE_INDEXING") === "on") 
   const secret = values.get("REVALIDATE_SECRET") ?? "";
   if (secret.length < 16) notes.push("REVALIDATE_SECRET が空か短すぎます（16文字以上）。削除依頼で非公開にしたとき、サイトのキャッシュをすぐ消せません。");
 }
+const sitePassword = values.get("SITE_PASSWORD") ?? "";
+if (sitePassword && sitePassword.length < 8) notes.push("SITE_PASSWORD（サイトの合言葉）が短すぎます。8文字以上にしてください。");
+if (sitePassword && values.get("SITE_INDEXING") === "on") {
+  notes.push("SITE_PASSWORD と SITE_INDEXING=on が両方入っています。合言葉があると検索エンジンは中を見られないので、検索に載せるときは SITE_PASSWORD を空にしてください。");
+}
 
 // 同じ名前の環境変数が OS 側で設定されていると、そちらが優先されて .env.local は無視される
 for (const k of REQUIRED) {

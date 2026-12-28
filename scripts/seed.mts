@@ -16,6 +16,7 @@ import { readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import pg from "pg";
+import { poolConfig } from "./lib/db.mts";
 
 type Row = Record<string, string>;
 
@@ -143,7 +144,7 @@ async function main() {
     throw new Error(`${dir} に必要なCSVがありません: ${missing.join(", ")}（README の「開発用データ」を参照）`);
   }
 
-  const pool = new pg.Pool({ connectionString: dbUrl });
+  const pool = new pg.Pool(poolConfig(dbUrl));
   const client = await pool.connect();
   try {
     await client.query("begin");

@@ -21,7 +21,8 @@ enabled = false
 enabled = true
 port = 54323
 
-[inbucket]
+# メールのテスト用サーバー（送ったメールは実際には届かず、http://127.0.0.1:54324 で見られる）
+[local_smtp]
 enabled = true
 port = 54324
 

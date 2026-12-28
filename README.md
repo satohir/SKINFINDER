@@ -92,6 +92,7 @@ src/
     log/page.tsx              肌ログ（準備中）
     globals.css               デザイントークン（色・書体・角丸）
   components/                 ヘッダー・フッター・PR表記つき購入先など
+    illustrations/            研究ノート風のイラスト（自作のSVG。出所は同じフォルダの README）
   lib/
     queries.ts                データ取得（Supabase の関数を呼ぶ。数分キャッシュ）
     supabase.ts               Supabase クライアント（anon キー）
@@ -125,6 +126,21 @@ seed-data/                    開発用CSVの置き場所（Git対象外）
 | `olive` | `#5F7A35` | チャート（使用感）用 |
 
 書体：見出しは しっぽり明朝 B1（`font-serif`）、本文は Noto Sans JP（`font-sans`）。どちらも `next/font` で読み込みます。主な文字と背景の組み合わせはコントラスト比 4.5 以上です。
+
+### イラスト
+
+研究ノートのような雰囲気を出すため、実験器具・植物・構造式ふうの模様のイラストを `src/components/illustrations/` に置いています。すべてこのリポジトリのために描いた SVG（Reactコンポーネント）で、外部の写真・素材は使っていません。色はデザイントークンをそのまま使うので、色を変えるとイラストにも反映されます。画像ファイルを読み込まないため、表示も重くなりません。
+
+| 部品 | 使っている場所 |
+| --- | --- |
+| `HeroIllustration` / `MoleculeField` | トップのヒーロー（アーチの中の実験器具と植物、背景の構造式模様） |
+| `IconRecord` / `IconCompare` / `IconIngredient` | トップ「肌ログでできること」の3項目 |
+| `IngredientsIllustration` | トップ「成分データベース」 |
+| `PrivateNoteIllustration` | トップ「あなたの記録は、あなたのもの」 |
+| `PageMotif` | 商品をさがす・成分を調べる・肌ログの見出しの右（スマホでは非表示） |
+| `EmptyDishIllustration` | エラー画面・ページが見つからない画面 |
+
+方眼の背景は `bg-grid-paper`（`globals.css`）で付けられます。写真を足すときは、商用利用できるライセンスのものだけを使い、出所とライセンスを `src/components/illustrations/README.md` に書き足してください。実在ブランドの商品・ロゴ、個人がわかる人物写真は使いません。
 
 ---
 

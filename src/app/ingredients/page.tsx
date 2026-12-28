@@ -17,6 +17,7 @@ export default function IngredientsPage({ searchParams }: { searchParams: Search
         eyebrow="INGREDIENTS"
         title="成分を調べる"
         lead="表示名称・INCI名・別名（旧表示名称や医薬部外品の表示名称）のどれでも探せます。全角・半角の違いは気にしなくて大丈夫です。"
+        motif="ingredients"
       />
       <Suspense fallback={<Loading />}>
         <IngredientSearch searchParams={searchParams} />

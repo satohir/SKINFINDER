@@ -18,6 +18,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
         eyebrow="PRODUCTS"
         title="商品をさがす"
         lead="商品名・ブランドのほか、「この成分を含む」「この成分を含まない」でも絞り込めます。"
+        motif="products"
       />
       <Suspense fallback={<Loading />}>
         <ProductSearch searchParams={searchParams} />

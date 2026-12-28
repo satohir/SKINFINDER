@@ -59,3 +59,11 @@
     outline-offset: 2px;
   }
 }
+
+/* 研究ノートのような方眼（装飾用）。bg-grid-paper で使う */
+@utility bg-grid-paper {
+  background-image:
+    linear-gradient(to right, rgb(30 50 38 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(30 50 38 / 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

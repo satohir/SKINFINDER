@@ -1,0 +1,31 @@
+# Supabase CLI のローカル開発用設定（`npx supabase start` で使う）
+# 書いていない項目は CLI の既定値になります。
+project_id = "skin-finder"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+# 開発用データは scripts/seed.mts で取り込むため、supabase/seed.sql は使わない
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]

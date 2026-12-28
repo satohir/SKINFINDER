@@ -11,6 +11,7 @@ export default function LogPage() {
         eyebrow="MY SKIN LOG"
         title="肌ログは準備中です"
         lead="使った化粧品と、その日の肌を1〜5で記録する機能を準備しています。先に成分データベースを公開しています。"
+        motif="log"
       />
       <ul className="grid max-w-3xl gap-3 border-t border-ink pt-6 text-[15px]">
         <li>・毎日の肌（乾燥・皮脂・毛穴・肌荒れ・赤み・ごわつき）を1〜5でタップして記録</li>

@@ -28,7 +28,7 @@ export interface HistoryRow {
   overall_rating: number | null;
   memo: string | null;
   created_at: string;
-  product: { name: string; slug: string; brand: { name: string } | null; category: { name: string } | null } | null;
+  product: { name: string; slug: string; status: string; brand: { name: string } | null; category: { name: string } | null } | null;
   custom: {
     brand_name: string | null;
     product_name: string;
@@ -75,7 +75,7 @@ export interface Review {
 
 const HISTORY_SELECT = `id, product_id, custom_product_id, purchased_at, started_at, ended_at, status, usage_timing,
   usage_frequency, usage_frequency_note, usage_amount, usage_method, overall_rating, memo, created_at,
-  product:products(name, slug, brand:brands(name), category:categories(name)),
+  product:products(name, slug, status, brand:brands(name), category:categories(name)),
   custom:user_custom_products(brand_name, product_name, ingredient_text, category:categories(name))`;
 
 const SKIN_COLS = SKIN_ITEMS.map((i) => i.key).join(", ");

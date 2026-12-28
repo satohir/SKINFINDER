@@ -2,7 +2,7 @@
 
 import { ActionForm, FormMessage, SubmitButton } from "@/components/skinlog/ActionForm";
 import { ScoreGroup } from "@/components/skinlog/ScoreGroup";
-import { Field, inputClass } from "@/components/skinlog/ui";
+import { Field, MemoHealthNote, inputClass } from "@/components/skinlog/ui";
 import { ENDING_REASON_LABEL, REPURCHASE_LABEL, SKIN_ITEMS } from "@/lib/skinlog/constants";
 import { endHistory } from "../../../actions";
 
@@ -76,6 +76,7 @@ export function EndForm({ historyId, startedAt, today }: { historyId: string; st
         <Field label="使ってみて感じたこと" htmlFor="change_note" optional>
           <textarea id="change_note" name="change_note" rows={3} maxLength={1000} className={inputClass} />
         </Field>
+        <MemoHealthNote />
       </section>
 
       <FormMessage />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MEMO_HEALTH_NOTE } from "@/lib/skinlog/constants";
 
 export const inputClass =
   "w-full rounded-md border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-[#8a8f87] focus:border-forest";
@@ -77,5 +78,15 @@ export function PageHeading({ eyebrow, title, lead }: { eyebrow?: string; title:
       <h1 className="font-serif text-[30px] font-bold leading-snug tracking-[0.04em]">{title}</h1>
       {lead ? <div className="text-[15px] text-muted">{lead}</div> : null}
     </div>
+  );
+}
+
+/** 自由記入欄のそばに出す「病名や通院・処方のことは書かない」案内 */
+export function MemoHealthNote({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-[13px] text-terracotta-dark ${className}`}>
+      <span aria-hidden="true">※ </span>
+      {MEMO_HEALTH_NOTE}
+    </p>
   );
 }

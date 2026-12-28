@@ -59,10 +59,13 @@ export type EndingReason = keyof typeof ENDING_REASON_LABEL;
  * 同意文の版。文面を変えたら版を上げる（全員にもう一度同意をもらう）。
  * いまの文面は専門家の確認前の下書き。
  */
-export const CONSENT_VERSION = "2026-12-28-draft";
+export const CONSENT_VERSION = "2026-12-31-draft";
 export const CONSENT_KINDS = ["terms_privacy", "sensitive_info", "age_16_plus"] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
 /** 本人の自己評価であることの注意書き（チャート・履歴の下に出す） */
 export const SELF_REPORT_NOTE =
   "この記録はあなたの自己評価です。商品の効果を示すものではありません。肌の状態は季節や生活習慣によっても変わります。";
+
+/** 自由記入欄（メモ）のそばに出す案内。肌ログは化粧品と肌の感じ方の記録で、健康の記録ではないため */
+export const MEMO_HEALTH_NOTE = "病名や通院・治療、処方された薬のことは書かないでください。";

@@ -10,6 +10,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:seed": "node scripts/seed.mts",
+    "takedown": "node --env-file-if-exists=.env.local scripts/takedown.mts",
+    "import:package": "node --env-file-if-exists=.env.local scripts/import-package.mts",
     "env:check": "node scripts/check-env.mjs",
     "test:rls": "node scripts/test-rls.mts"
   },

@@ -7,6 +7,7 @@ import { ShopLinks } from "@/components/ShopLinks";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { SOURCE_TYPE_LABEL, formatDate, formatYen } from "@/lib/format";
 import { getProductDetail } from "@/lib/queries";
+import { ingredientPath } from "@/lib/site";
 import type { ProductDetail } from "@/lib/types";
 
 type Params = Promise<{ slug: string }>;
@@ -50,9 +51,9 @@ async function ProductView({ params }: { params: Params }) {
         </div>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 rounded-lg bg-forest-soft px-6 py-5">
           <span className="text-[13px] font-bold text-forest">あなたの肌ログ</span>
-          <span className="text-sm">使った商品と肌の変化を記録できるようになります（準備中）。</span>
-          <Link href="/log" className="text-sm font-medium text-forest">
-            肌ログについて →
+          <span className="text-sm">この商品を使った日の肌を、MY SKIN LOG に記録できます。記録は初期設定で本人にだけ表示されます。</span>
+          <Link href={`/login?mode=signup&next=${encodeURIComponent("/log")}`} className="text-sm font-medium text-forest">
+            無料で記録をはじめる →
           </Link>
         </div>
       </div>
@@ -77,7 +78,7 @@ async function ProductView({ params }: { params: Params }) {
                   <li key={ing.display_order}>
                     {ing.ingredient_id ? (
                       <Link
-                        href={`/ingredients/${ing.ingredient_id}`}
+                        href={ingredientPath({ slug: ing.ingredient_slug, id: ing.ingredient_id })}
                         title={ing.source_text !== ing.display_name ? `表示名：${ing.source_text}` : undefined}
                         className="inline-block rounded-md border border-line-strong bg-surface px-3.5 py-2 text-sm text-ink no-underline hover:border-forest hover:bg-forest-soft hover:text-forest"
                       >

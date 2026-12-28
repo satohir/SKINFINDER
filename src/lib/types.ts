@@ -1,6 +1,16 @@
 // 読み取り用関数（supabase/migrations/*_public_read_functions.sql）が返す形
 export type VerificationStatus = "unverified" | "needs_review" | "verified" | "rejected";
-export type SourceType = "official_site" | "package" | "retailer" | "government" | "literature" | "other";
+export type SourceType =
+  | "official_site"
+  | "package"
+  | "maker_permission"
+  | "retailer"
+  | "government"
+  | "literature"
+  | "other";
+
+/** 化粧品か医薬部外品か（パッケージの表示どおり。不明なら null） */
+export type ProductKind = "cosmetic" | "quasi_drug";
 
 export interface Category {
   slug: string;
@@ -59,6 +69,7 @@ export interface ProductDetail {
   id: string;
   slug: string;
   name: string;
+  product_kind: ProductKind | null;
   brand: { name: string; official_url: string | null };
   category: Category;
   version: {
@@ -68,7 +79,6 @@ export interface ProductDetail {
     capacity_value: number | null;
     capacity_unit: "ml" | "g" | null;
     verification_status: VerificationStatus;
-    change_notes: string | null;
     source: SourceInfo | null;
     ingredients: VersionIngredient[];
   } | null;

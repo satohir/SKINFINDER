@@ -2,7 +2,7 @@
 
 import { ActionForm, FormMessage, SubmitButton } from "@/components/skinlog/ActionForm";
 import { ScoreGroup } from "@/components/skinlog/ScoreGroup";
-import { Field, inputClass } from "@/components/skinlog/ui";
+import { Field, MemoHealthNote, inputClass } from "@/components/skinlog/ui";
 import { saveExperience } from "../../../actions";
 
 export function ExperienceForm({ historyId, axes }: { historyId: string; axes: { id: number; label: string }[] }) {
@@ -19,6 +19,7 @@ export function ExperienceForm({ historyId, axes }: { historyId: string; axes: {
         <Field label="感じた変化・気になった点" htmlFor="change_note" optional>
           <textarea id="change_note" name="change_note" rows={3} maxLength={1000} className={inputClass} />
         </Field>
+        <MemoHealthNote />
       </section>
       <FormMessage />
       <div>

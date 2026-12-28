@@ -198,7 +198,11 @@ async function HistoryDetail({ params, searchParams }: { params: Params; searchP
           )}
         </Card>
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-          {h.product ? (
+          {h.product && h.product.status !== "published" ? (
+            <Card>
+              <p className="text-sm text-muted">この商品は、成分データベースでの公開を終了しました。あなたの記録はそのまま残っています。</p>
+            </Card>
+          ) : h.product ? (
             <Link
               href={`/products/${h.product.slug}`}
               className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-6 text-ink no-underline hover:text-ink"

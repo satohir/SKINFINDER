@@ -125,6 +125,24 @@ if (key) {
   if (/\s/.test(key)) problems.push("NEXT_PUBLIC_SUPABASE_ANON_KEY の途中に空白か改行が入っています。1行で貼ってください。");
 }
 
+// 公開に向けて埋める差し込み項目（手元の開発では空でよい。公開先の URL を入れたら知らせる）
+const LEGAL_KEYS = [
+  "NEXT_PUBLIC_OPERATOR_NAME",
+  "NEXT_PUBLIC_CONTACT_EMAIL",
+  "NEXT_PUBLIC_SUPABASE_REGION",
+  "NEXT_PUBLIC_VERCEL_REGION",
+  "NEXT_PUBLIC_LEGAL_EFFECTIVE_DATE",
+  "NEXT_PUBLIC_LEGAL_COURT",
+  "NEXT_PUBLIC_BACKUP_RETENTION",
+  "NEXT_PUBLIC_AFFILIATE_PROGRAMS",
+];
+if (values.get("NEXT_PUBLIC_SITE_URL") || values.get("SITE_INDEXING") === "on") {
+  const empty = LEGAL_KEYS.filter((k) => !values.get(k));
+  if (empty.length) notes.push(`公開前に埋める項目が空です（規約類・削除依頼の窓口に「未設定」と出ます）：${empty.join(", ")}`);
+  const secret = values.get("REVALIDATE_SECRET") ?? "";
+  if (secret.length < 16) notes.push("REVALIDATE_SECRET が空か短すぎます（16文字以上）。削除依頼で非公開にしたとき、サイトのキャッシュをすぐ消せません。");
+}
+
 // 同じ名前の環境変数が OS 側で設定されていると、そちらが優先されて .env.local は無視される
 for (const k of REQUIRED) {
   if (process.env[k] !== undefined && process.env[k] !== values.get(k)) {

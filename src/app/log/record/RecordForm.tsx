@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ActionForm, FormMessage, SubmitButton } from "@/components/skinlog/ActionForm";
 import { ScoreGroup } from "@/components/skinlog/ScoreGroup";
+import { MemoHealthNote } from "@/components/skinlog/ui";
 import { SKIN_ITEMS } from "@/lib/skinlog/constants";
 import { saveDailyLog } from "../actions";
 
@@ -96,7 +97,7 @@ export function RecordForm({
           placeholder="例：暖房の部屋にいた時間が長く、夕方に頬がつっぱった"
           className="mt-2 w-full resize-y rounded-md border border-line-strong px-4 py-3"
         />
-        <p className="mt-2 text-[13px] text-muted">写真の追加は準備中です。</p>
+        <MemoHealthNote className="mt-2" />
       </section>
 
       <FormMessage />

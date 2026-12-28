@@ -9,6 +9,8 @@
  * - 誤ってクラウドのDBに書かないよう、localhost 以外には --allow-remote がない限り接続しない。
  * - id は CSV の固定 UUID を使い、同じ id があれば上書き（何度実行しても同じ結果）。
  *   古い行を消して入れ直したいときは `npx supabase db reset` のあとに実行する。
+ * - 公開状態（status）は、すでにDBにある行では上書きしない。削除依頼などで非公開にした商品
+ *   （takedown_at が入っている商品・ブランド）は、--publish を付けても公開に戻さない。
  */
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
@@ -24,6 +26,18 @@ interface TableSpec {
   conflict: { target: string; update: boolean };
   required: boolean;
 }
+
+/**
+ * すでにDBにある行では上書きしない列。
+ * - status：公開・非公開はDB側の判断（削除依頼で非公開にした、など）を優先する
+ * - is_current：パッケージ転記の版に置き換えた商品で、CSVの古い版が現行版に戻らないようにする
+ */
+const KEEP_ON_UPDATE: Record<string, string[]> = {
+  brands: ["status"],
+  products: ["status"],
+  ingredients: ["status"],
+  product_versions: ["is_current"],
+};
 
 // 外部キーの順に並べる
 const TABLES: TableSpec[] = [
@@ -84,7 +98,8 @@ async function readCsv(file: string): Promise<{ columns: string[]; rows: Row[] }
 async function upsert(client: pg.PoolClient, spec: TableSpec, columns: string[], rows: Row[]) {
   const cols = columns.map((c) => `"${c}"`).join(", ");
   const targetCols = spec.conflict.target.split(",").map((s) => s.trim());
-  const updateCols = columns.filter((c) => !targetCols.includes(c));
+  const keep = KEEP_ON_UPDATE[spec.table] ?? [];
+  const updateCols = columns.filter((c) => !targetCols.includes(c) && !keep.includes(c));
   const onConflict =
     spec.conflict.update && updateCols.length > 0
       ? `on conflict (${spec.conflict.target}) do update set ${updateCols
@@ -143,10 +158,17 @@ async function main() {
       console.log(`- ${spec.table}: ${rows.length}行`);
     }
     if (args.publish) {
-      for (const t of ["brands", "products", "ingredients"]) {
-        const r = await client.query(`update "${t}" set status = 'published' where status = 'draft'`);
+      // 削除依頼などで非公開にしたもの（takedown_at あり）は公開に戻さない
+      for (const t of ["brands", "products"]) {
+        const r = await client.query(
+          `update "${t}" set status = 'published' where status = 'draft' and takedown_at is null`,
+        );
         console.log(`- ${t}: ${r.rowCount}件を公開中にしました（ローカル確認用）`);
       }
+      const r = await client.query(`update "ingredients" set status = 'published' where status = 'draft'`);
+      console.log(`- ingredients: ${r.rowCount}件を公開中にしました（ローカル確認用）`);
+      const held = await client.query(`select count(*)::int as n from products where takedown_at is not null`);
+      if (held.rows[0]?.n) console.log(`- 非公開にした商品 ${held.rows[0].n}件は公開に戻していません（npm run takedown -- --list）`);
     }
     await client.query("commit");
     console.log("取り込みが終わりました。");

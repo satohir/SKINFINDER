@@ -6,6 +6,7 @@ import { LogNav } from "@/components/skinlog/LogNav";
 import { BackLink, Card, PageHeading, inputClass } from "@/components/skinlog/ui";
 import { requireUser } from "@/lib/auth";
 import { firstParam } from "@/lib/format";
+import { searchProducts } from "@/lib/queries";
 import { isUuid } from "@/lib/skinlog/form";
 import { todayJst } from "@/lib/skinlog/dates";
 import { HistoryForm } from "./HistoryForm";
@@ -59,6 +60,8 @@ async function NewHistory({ searchParams }: { searchParams: SearchParams }) {
       .from("products")
       .select("id, name, slug, brand:brands(name), category:categories(name)")
       .eq("id", productParam)
+      // 削除依頼などで非公開にした商品は、新しく登録できないようにする
+      .eq("status", "published")
       .maybeSingle();
     if (product) {
       const p = product as unknown as { id: string; name: string; slug: string; brand: { name: string } | null; category: { name: string } | null };
@@ -82,9 +85,8 @@ async function NewHistory({ searchParams }: { searchParams: SearchParams }) {
   type Row = { id: string; name: string; brand_name: string; category_name: string };
   let rows: Row[] = [];
   if (q) {
-    const { data, error } = await supabase.rpc("search_products", { q });
-    if (error) throw new Error(`商品の検索に失敗しました: ${error.message}`);
-    rows = ((data ?? []) as Row[]).slice(0, 30);
+    // 公開データ用のクライアントで探す（削除依頼で非公開にした商品は出さない）
+    rows = (await searchProducts({ q })).slice(0, 30) as Row[];
   }
   return (
     <>

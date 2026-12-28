@@ -2,7 +2,7 @@
 
 import { ActionForm, FormMessage, SubmitButton } from "@/components/skinlog/ActionForm";
 import { ScoreGroup } from "@/components/skinlog/ScoreGroup";
-import { Field, inputClass } from "@/components/skinlog/ui";
+import { Field, MemoHealthNote, inputClass } from "@/components/skinlog/ui";
 import { SKIN_ITEMS, SKIN_TYPE_LABEL, USAGE_FREQUENCY_LABEL, USAGE_TIMING_LABEL } from "@/lib/skinlog/constants";
 import { createHistory } from "../../actions";
 
@@ -95,6 +95,7 @@ export function HistoryForm({
           <Field label="使い始めたときのメモ" htmlFor="memo" optional hint="例：季節の変わり目で頬の乾燥が気になっている">
             <textarea id="memo" name="memo" rows={2} maxLength={1000} className={inputClass} />
           </Field>
+          <MemoHealthNote className="mt-2" />
         </div>
       </section>
 

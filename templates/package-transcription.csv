@@ -1,0 +1,3 @@
+product_slug,brand_name,product_name,category,product_kind,capacity_value,capacity_unit,version_label,ingredient_text,transcribed_on,checked_on,photo_ref,notes
+example-moist-lotion,（記入例）ブランド名,しっとり化粧水,化粧水,化粧品,150,mL,,水、ＢＧ、グリセリン、ヒアルロン酸Ｎａ、フェノキシエタノール,2027-01-05,2027-01-06,IMG_0123.jpg,記入例の行は取り込まれません
+example-medicated-cream,（記入例）ブランド名,薬用クリーム,クリーム,医薬部外品,40,g,,有効成分：グリチルリチン酸２Ｋ　その他の成分：水、濃グリセリン、ＢＧ,2027-01-05,,IMG_0124.jpg,

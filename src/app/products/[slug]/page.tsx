@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { Loading } from "@/components/Loading";
 import { ShopLinks } from "@/components/ShopLinks";
 import { VerificationBadge } from "@/components/VerificationBadge";
-import { SOURCE_TYPE_LABEL, formatDate, formatYen } from "@/lib/format";
+import { PRODUCT_KIND_LABEL, SOURCE_TYPE_LABEL, formatDate, formatYen } from "@/lib/format";
+import { takedownMailto } from "@/lib/operator";
 import { getProductDetail } from "@/lib/queries";
 import { ingredientPath } from "@/lib/site";
 import type { ProductDetail } from "@/lib/types";
@@ -139,13 +140,20 @@ async function ProductView({ params }: { params: Params }) {
                     <VerificationBadge status={v.verification_status} />
                   </dd>
                 </div>
-                {v.version_label || v.change_notes ? (
+                {v.version_label ? (
                   <div>
                     <dt className="text-muted">版</dt>
-                    <dd>{[v.version_label, v.change_notes].filter(Boolean).join("　")}</dd>
+                    <dd>{v.version_label}</dd>
                   </div>
                 ) : null}
               </dl>
+              <p className="mt-4 text-[13px] text-muted">
+                {v.source?.source_type === "official_site"
+                  ? "メーカー公式サイトに掲載された全成分の表示をもとにしています。商品パッケージの表示からの転記に、順次置き換えています。"
+                  : null}
+                お手元の商品のパッケージの表示と違う場合は、パッケージの表示が正しい情報です。
+              </p>
+              <TakedownLink productName={`${product.brand.name} ${product.name}`} />
             </section>
           ) : null}
         </div>
@@ -155,6 +163,20 @@ async function ProductView({ params }: { params: Params }) {
         </aside>
       </div>
     </>
+  );
+}
+
+function TakedownLink({ productName }: { productName: string }) {
+  const mailto = takedownMailto(productName);
+  return (
+    <p className="mt-3 text-[13px]">
+      <Link href="/takedown">掲載情報の削除・訂正のご依頼</Link>
+      {mailto ? (
+        <>
+          （<a href={mailto}>この商品についてメールする</a>）
+        </>
+      ) : null}
+    </p>
   );
 }
 
@@ -168,6 +190,11 @@ function Facts({ product }: { product: ProductDetail }) {
       : "";
   return (
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+      {product.product_kind ? (
+        <span>
+          区分 <strong className="text-ink">{PRODUCT_KIND_LABEL[product.product_kind]}</strong>
+        </span>
+      ) : null}
       {capacity ? (
         <span>
           容量 <strong className="text-ink">{capacity}</strong>
@@ -178,6 +205,7 @@ function Facts({ product }: { product: ProductDetail }) {
           参考価格 <strong className="text-ink">{formatYen(price.price_yen)}</strong>
           {price.tax_included ? "（税込）" : "（税抜）"}
           {perUnit}
+          <span className="text-xs">　販売店の情報（{formatDate(price.observed_at)}時点）</span>
         </span>
       ) : null}
       {v?.source ? (

@@ -24,13 +24,24 @@ export function isLocal(url: string): boolean {
   return LOCAL_HOSTS.has(new URL(url).hostname);
 }
 
+/**
+ * pg の接続設定。クラウド（Supabase）には暗号化して接続する。
+ * Supabase の証明書は Supabase 独自の認証局のため、接続文字列に sslmode がなければ、
+ * 暗号化はしつつ証明書の検証は省く（node-postgres で Supabase につなぐときの一般的な設定）。
+ * 検証まで行いたいときは、接続文字列に sslmode と sslrootcert を書けばそちらが優先される。
+ */
+export function poolConfig(url: string): pg.PoolConfig {
+  if (isLocal(url) || /[?&]sslmode=/.test(url)) return { connectionString: url };
+  return { connectionString: url, ssl: { rejectUnauthorized: false } };
+}
+
 /** トランザクションの中で処理する。dryRun のときは最後に取り消す */
 export async function withTransaction<T>(
   url: string,
   dryRun: boolean,
   fn: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
-  const pool = new pg.Pool({ connectionString: url });
+  const pool = new pg.Pool(poolConfig(url));
   const client = await pool.connect();
   try {
     await client.query("begin");

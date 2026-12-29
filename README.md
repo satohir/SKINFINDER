@@ -128,6 +128,7 @@ src/
     products/[slug]/page.tsx  商品詳細（全成分の原文と整理済み一覧・出典・購入先）
     ingredients/page.tsx      成分辞典（表示名称・INCI名・別名で検索）
     ingredients/[slug]/page.tsx 成分ページ（配合目的・別名・含む商品・出典）
+    gate/                     合言葉の入力（限定公開のとき。SITE_PASSWORD）
     login/                    ログイン・新規登録
     auth/confirm/route.ts     確認メールのリンクの戻り先
     log/page.tsx              肌ログ（未ログインなら紹介、ログイン後はマイページと肌カレンダー）
@@ -161,6 +162,7 @@ supabase/
     20261229000000_skin_log.sql              肌ログ（同意・使ったもの・使用感の軸・保存用の関数・アカウント削除）
     20261230000000_ingredient_pages.sql      成分ページ（slug・関連成分）
     20261231000000_takedown_and_sources.sql  削除依頼で非公開・出典の種類・区分・公開範囲の絞り込み
+    20270101000000_api_grants.sql            Data API の権限（新しい Supabase プロジェクト用）
 scripts/seed.mts              CSV取り込み
 scripts/check-env.mjs         .env.local の確認（npm run dev の前に自動）
 scripts/test-rls.mts          本人以外が見られないことの確認（npm run test:rls）
@@ -343,6 +345,66 @@ seed-data/                    開発用CSVの置き場所（Git対象外）
 - **表現**：チャートや履歴には「あなたの自己評価で、商品の効果を示すものではない」と書き、変化は「記録の差が大きかった項目」として数字だけを出します（良くなった・効いたとは書かない）。
 - **まだ入っていないもの**：写真の保存（テーブルとストレージの権限は用意済み。画面はまだ）、使用履歴の編集、お気に入り・タグ、月次レポート。
 
+## 家族・知人だけに公開する（合言葉つきの限定公開）
+
+検索には載せず、合言葉を知っている人だけが開ける形で公開する手順です。Windows の PowerShell を前提にしています。
+
+### 合言葉のしくみ
+
+- `SITE_PASSWORD` に値を入れると、全ページが合言葉の入力画面（`/gate`）の後ろになります（`src/proxy.ts`・`src/lib/siteGate.ts`）。一度入れば、その端末とブラウザでは30日間聞かれません。
+- 空なら合言葉なし（手元の開発はそのまま）。合言葉を変えると、入っていた人も入り直しになります。
+- 素通りするのは、合言葉の画面と受付、`robots.txt`、静的ファイル、削除依頼のキャッシュ消去（`/api/revalidate`。こちらは `REVALIDATE_SECRET` で守られている）だけです。
+- 検索に載せない設定（`SITE_INDEXING` は空のまま）はそのまま続きます。合言葉があると検索エンジンは中を見られません。
+
+### 1. Supabase（クラウド）
+
+1. https://supabase.com でアカウントを作り、New project。
+   - Region：**Northeast Asia (Tokyo)**
+   - Database Password：英数字だけのものにして控える（記号があると接続文字列で困ります）
+   - Data API などのセキュリティの選択肢は既定のままでよい
+2. できたら上の「Connect」→「Session pooler」の接続文字列をコピーし、`[YOUR-PASSWORD]` を控えたパスワードに置き換える。
+3. PowerShell で（`C:\dev\SKINFINDER`）：
+
+   ```powershell
+   git pull
+   npm install
+   $env:DATABASE_URL = "postgresql://postgres.xxxx:パスワード@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres"
+   npx supabase@latest db push --remote="$env:DATABASE_URL"
+   npm run db:seed -- --publish --allow-remote
+   ```
+
+   - `db push` はテーブル・RLS・関数を作ります（確認が出たら `y`）。
+   - `db:seed` は `seed-data/` の v0.3.2 の CSV をクラウドに入れます。
+   - `$env:DATABASE_URL` はその PowerShell の窓を閉じると消えます（.env.local には書かなくてよい）。
+4. Authentication →「Sign In / Providers」→ Email で **Confirm email をオフ**にする。
+   Supabase 標準のメール送信は、Supabase のチームのメンバー宛てにしか届かず、1時間に2通までのため、家族の登録確認メールが届きません。家族テストの間は確認メールなしで登録できるようにします（独自のメール送信（SMTP）を設定したら戻す）。
+5. Project Settings → API Keys の **Publishable key**（`sb_publishable_…`）と、Project URL（`https://xxxx.supabase.co`）を控える。secret キーは使いません。
+
+### 2. Vercel
+
+1. https://vercel.com で GitHub アカウントでサインアップし、Add New → Project → `satohir/SKINFINDER` を Import。
+2. Environment Variables に次を入れて Deploy（ビルドのときに成分ページを作るため、先に Supabase の手順を済ませておく）。
+
+   | 変数 | 値 |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key |
+   | `SITE_PASSWORD` | 家族に伝える合言葉（8文字以上） |
+   | `NEXT_PUBLIC_DATA_NOTICE` | `dev`（「開発用」の帯を出したままにする） |
+   | `NEXT_PUBLIC_OPERATOR_NAME` / `NEXT_PUBLIC_CONTACT_EMAIL` | 運営者名・連絡先（規約類に出る） |
+   | `NEXT_PUBLIC_SUPABASE_REGION` / `NEXT_PUBLIC_VERCEL_REGION` | `Northeast Asia (Tokyo)` / `Tokyo, Japan (hnd1)` |
+   | `REVALIDATE_SECRET` | 16文字以上のランダムな文字列 |
+
+   `SITE_INDEXING` は入れない（検索に載せない）。関数の実行場所は `vercel.json` で東京（hnd1）にしています。
+3. 公開された URL（`https://xxxx.vercel.app`）がわかったら：
+   - Vercel の環境変数に `NEXT_PUBLIC_SITE_URL=https://xxxx.vercel.app` を足して、Deployments から Redeploy。
+   - Supabase の Authentication → URL Configuration で、Site URL にその URL、Redirect URLs に `https://xxxx.vercel.app/auth/confirm` を入れる。
+4. スマホで URL を開き、合言葉 → 商品・成分の表示 → 肌ログの新規登録 → 同意 → 記録、まで通ることを確かめる。
+
+### 権限について（新しい Supabase プロジェクト）
+
+Supabase は 2026年5月30日以降に作られたプロジェクトで、public の新しい表に `anon` / `authenticated` の権限を自動で付けなくなりました。`20270101000000_api_grants.sql` で必要な権限を明示しています（行ごとの制限はこれまでどおり RLS）。表を足すときは、同じマイグレーションで RLS・ポリシーと一緒に `grant` を書いてください。RLS のない表があると、このマイグレーションは止まります。
+
 ### クラウドの Supabase で使うとき
 
 - Authentication の URL 設定で、Site URL に公開先の URL、Redirect URLs に `https://（公開先）/auth/confirm` を入れます。確認メールを有効にすると、登録後に「確認メールを送りました」と出て、メールのリンクから同意画面へ進みます。
@@ -350,7 +412,7 @@ seed-data/                    開発用CSVの置き場所（Git対象外）
 
 ## これから
 
-- Supabase のクラウドプロジェクト作成と Vercel への公開（環境変数は `.env.example` と同じ名前）
+- 一般公開（今は合言葉つきの限定公開。上の「家族・知人だけに公開する」）
 - 27商品の全成分を、パッケージ転記（`npm run import:package`）に順に置き換える。データの目視確認
 - 肌ログの同意文・利用規約・プライバシーポリシー・広告の表示を専門家に確認してもらい、正式な文面にする（今は下書き。同意文を変えたら `CONSENT_VERSION` を上げる）
 - 写真の保存（非公開バケット、位置情報の削除）、使用履歴の編集
